@@ -5,13 +5,33 @@
     <title>Audio Visualizer</title>
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
-    <button id="on">show</button>
+    <div class="whole">
+        <h1>Santa Song Visualizer</h1>
+        <audio id="audio" controls src="santasong.mp3"></audio>
+        <canvas id="canvas" width="400" height="300"></canvas>
+    </div>
+
+    <style>
+        body {
+            padding: 10px;
+        }
+
+        .whole {
+            max-width: 400px;
+            margin: 10px auto;
+        }
+
+        canvas {
+            border: solid;
+            display: block;
+        }
+
+        audio {
+            width: 100%;
+        }
+    </style>
 
     <script>
-        const file = document.getElementById("file");
         const audio = document.getElementById("audio");
         const canvas = document.getElementById("canvas");
         const ctx = canvas.getContext("2d");
@@ -19,19 +39,11 @@
         const santa = new Image();
         santa.src = "santa.png";
 
-        file.onchange = () => {
-            if (!file.files.length) return;
-
-            audio.src = URL.createObjectURL(file.files[0]);
-        };
-
         let audioCtx;
         let analyzer;
         let data;
 
-        let santaY = canvas.height - 25
-        let previousY = santaY;
-        let rotation = 0;
+        let santaY = canvas.height - 25;
         let animationId = null;
 
         audio.onplay = async () => {
@@ -68,7 +80,7 @@
             for (let i = 0; i < data.length; i++) {
                 const height = data[i];
 
-                ctx.fillStyle = "hotpink";
+                ctx.fillStyle = "green";
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height - height,
@@ -77,23 +89,21 @@
                 );
             }
 
-            const santaBar = data[8];
-            const jump = santaBar * 2.5;
-            const targetY = canvas.height - 25 - jump;
+            const santaBar = (data[8] + data[7] + data[9]) / 3;
+            const jump = (santaBar / 255) * 50;
 
-            santaY += (targetY - santaY) * 0.18;
+            const barHeight = (data[8] + data[7] + data[9]) / 3;
+            const targetY = canvas.height - barHeight - 25 - jump;
 
-            const velocity = santaY - previousY;
-
-            rotation += velocity * 0.035;
-
-            previousY = santaY;
+            santaY += (targetY - santaY) * 0.35;
 
             if (santa.complete && santa.naturalWidth > 0) {
                 ctx.save();
 
-                ctx.translate(125, santaY);
-                ctx.rotate(rotation);
+                ctx.translate(
+                    8 * barWidth + barWidth / 2,
+                    santaY
+                );
 
                 ctx.drawImage(santa, -25, -25, 50, 50);
 
